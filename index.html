@@ -216,6 +216,9 @@ select{text-overflow:ellipsis}
 dialog{overflow-x:hidden}
 .row>*{overflow-wrap:anywhere}
 @media (max-width:360px){input[type=date],input[type=month]{font-size:13px;padding:12px 8px}}
+
+.filterGrid{grid-template-columns:1fr!important;gap:12px}
+.filterGrid input,.filterGrid select{width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -234,7 +237,7 @@ dialog{overflow-x:hidden}
   <div id="budgetBox" style="margin-top:10px"></div></div>
   <div class="card"><h3>🔍 搜索筛选</h3>
     <input id="q" placeholder="搜索备注 / 分类 / 标签" oninput="render()">
-    <div class="grid2"><input type="month" id="qMonth" onchange="render()">
+    <div class="grid2 filterGrid"><input type="month" id="qMonth" onchange="render()">
     <select id="qType" onchange="render()"><option value="">全部类型</option><option value="out">支出</option><option value="in">收入</option><option value="transfer">转账/还款</option></select></div>
   </div>
   <div class="card"><h3>🧾 明细</h3><div id="txList"></div></div>
