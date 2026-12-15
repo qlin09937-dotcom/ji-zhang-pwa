@@ -11,64 +11,150 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>粉紫记账</title>
 <style>
-:root{--bg:#1a0b2e;--bg2:#2d1152;--card:#ffffff14;--card2:#ffffff1f;--text:#fff5fb;--muted:#d9b8e8;--pink:#ff5da2;--purple:#a855f7;--red:#fb7185;--green:#4ade80;--border:#ffffff2b}
-body.light{--bg:#fdf2f8;--bg2:#ede9fe;--card:#ffffffcc;--card2:#fff;--text:#3b0764;--muted:#7e57a8;--border:#e9d5ff}
+:root{--bg:#20073f;--bg2:#3b0f63;--card:rgba(255,255,255,.09);--card2:rgba(255,255,255,.13);
+--text:#fff7fc;--muted:#e3c3f2;--pink:#ff5da2;--pink2:#ff8ac2;--purple:#a855f7;--violet:#7b2ff7;
+--cyan:#7ef0e6;--red:#fb7185;--green:#5eeaa0;--border:rgba(255,255,255,.22);
+--shadow:0 14px 34px rgba(10,0,30,.38),inset 0 1px 0 rgba(255,255,255,.28);
+--navbg:rgba(38,9,74,.72);--inputbg:rgba(20,4,46,.42);--dlg:#34105f}
+body.light{--bg:#ffe4f3;--bg2:#e6dcff;--card:rgba(255,255,255,.66);--card2:rgba(255,255,255,.85);
+--text:#42096b;--muted:#8b5bb5;--border:rgba(168,85,247,.28);
+--shadow:0 14px 30px rgba(150,70,200,.20),inset 0 1px 0 #fff;
+--navbg:rgba(255,255,255,.74);--inputbg:rgba(255,255,255,.78);--dlg:#fdf4ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:linear-gradient(150deg,var(--bg),var(--bg2) 55%,#4c1d95);background-attachment:fixed;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-body.light{background:linear-gradient(150deg,#fdf2f8,#ede9fe 60%,#dbeafe)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:26px 26px}
-header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px;position:relative}
-h1{margin:0;font-size:24px;letter-spacing:1px}
-h1 .px{color:var(--pink);text-shadow:2px 2px 0 var(--purple)}
-.sub{color:var(--muted);font-size:12px;margin-top:4px}
-main{padding:8px 14px;max-width:640px;margin:0 auto;position:relative}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin:10px 0;backdrop-filter:blur(8px)}
-.card h3{margin:0 0 10px;font-size:15px}
-.big{font-size:30px;font-weight:800}
-.muted{color:var(--muted);font-size:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border)}
+body{font-family:"PingFang SC",-apple-system,"Microsoft YaHei",sans-serif;color:var(--text);
+background:
+ radial-gradient(560px 380px at 88% -6%,rgba(255,93,162,.55),transparent 62%),
+ radial-gradient(520px 420px at -14% 22%,rgba(123,47,247,.62),transparent 64%),
+ radial-gradient(460px 360px at 108% 68%,rgba(255,138,194,.34),transparent 62%),
+ radial-gradient(420px 340px at 8% 102%,rgba(84,199,255,.26),transparent 60%),
+ linear-gradient(158deg,#2a0a52 0%,#47137e 42%,#6d1b8f 72%,#93206f 118%);
+background-attachment:fixed;min-height:100vh;
+padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.light{background:
+ radial-gradient(560px 380px at 88% -6%,rgba(255,133,196,.55),transparent 62%),
+ radial-gradient(520px 420px at -14% 22%,rgba(183,148,255,.55),transparent 64%),
+ radial-gradient(460px 360px at 108% 68%,rgba(255,182,222,.5),transparent 62%),
+ linear-gradient(158deg,#fff0f8 0%,#f3e8ff 48%,#dbeafe 115%);background-attachment:fixed}
+/* pixel grid + star sparkle */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),
+radial-gradient(circle,rgba(255,255,255,.85) 1px,transparent 1.6px),
+radial-gradient(circle,rgba(255,182,222,.9) 1.2px,transparent 1.8px);
+background-size:26px 26px,26px 26px,118px 118px,173px 173px;
+background-position:0 0,0 0,14px 30px,66px 88px}
+body.light::before{background-image:linear-gradient(rgba(147,51,234,.07) 1px,transparent 1px),
+linear-gradient(90deg,rgba(147,51,234,.07) 1px,transparent 1px),
+radial-gradient(circle,rgba(255,93,162,.65) 1px,transparent 1.6px),
+radial-gradient(circle,rgba(168,85,247,.55) 1.2px,transparent 1.8px);
+background-size:26px 26px,26px 26px,118px 118px,173px 173px;
+background-position:0 0,0 0,14px 30px,66px 88px}
+/* chrome bubbles + sunset lines */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:230px;pointer-events:none;z-index:0;opacity:.75;
+background:
+ radial-gradient(circle at 88% 18%,transparent 26px,rgba(255,255,255,.5) 27px,rgba(255,255,255,.08) 31px,transparent 34px),
+ radial-gradient(circle at 7% 42%,transparent 17px,rgba(255,255,255,.45) 18px,rgba(255,255,255,.07) 21px,transparent 24px),
+ repeating-linear-gradient(to top,rgba(255,93,162,.30) 0 2px,transparent 2px 15px);
+-webkit-mask-image:linear-gradient(to top,#000 55%,transparent);mask-image:linear-gradient(to top,#000 55%,transparent)}
+header,main{position:relative;z-index:1}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 4px;max-width:640px;margin:0 auto}
+h1{margin:0;font-size:29px;font-weight:900;letter-spacing:2px;line-height:1.15;
+background:linear-gradient(92deg,#fff 8%,#ffc2dd 38%,#ff5da2 62%,#c084fc 96%);
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+filter:drop-shadow(2px 3px 0 rgba(123,47,247,.55))}
+body.light h1{background:linear-gradient(92deg,#7b2ff7,#ff5da2 58%,#a855f7);
+-webkit-background-clip:text;background-clip:text;filter:drop-shadow(2px 3px 0 rgba(255,182,222,.8))}
+h1 .px{-webkit-text-fill-color:transparent}
+.heart{image-rendering:pixelated;vertical-align:-3px;filter:drop-shadow(2px 2px 0 rgba(123,47,247,.6))}
+.sub{color:var(--muted);font-size:12px;margin-top:7px;display:inline-block;
+background:var(--card);border:1px solid var(--border);border-radius:99px;padding:5px 12px;backdrop-filter:blur(10px)}
+main{padding:8px 14px;max-width:640px;margin:0 auto}
+.card{position:relative;background:linear-gradient(150deg,var(--card2),var(--card) 55%);
+border:1px solid var(--border);border-radius:24px;padding:17px;margin:13px 0;
+backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:800;letter-spacing:.5px}
+.card.hero{padding:20px 18px;border-radius:28px;overflow:hidden;
+background:linear-gradient(135deg,rgba(255,93,162,.42),rgba(168,85,247,.40) 52%,rgba(123,47,247,.48));
+border:1px solid rgba(255,255,255,.4)}
+body.light .card.hero{background:linear-gradient(135deg,rgba(255,138,194,.55),rgba(192,132,252,.5) 55%,rgba(147,197,253,.45))}
+.card.hero::after{content:"";position:absolute;right:-34px;top:-34px;width:128px;height:128px;border-radius:50%;
+background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.22) 42%,rgba(255,255,255,.05) 66%,transparent 72%);
+border:2px solid rgba(255,255,255,.45);pointer-events:none}
+.big{font-size:36px;font-weight:900;letter-spacing:.5px;margin:4px 0 2px;
+text-shadow:0 3px 14px rgba(255,93,162,.45)}
+.stat{background:rgba(255,255,255,.14);border:1px solid var(--border);border-radius:16px;padding:10px 8px;text-align:center;backdrop-filter:blur(8px)}
+body.light .stat{background:rgba(255,255,255,.55)}
+.stat b{font-size:15px}
+.muted{color:var(--muted);font-size:12px;line-height:1.55}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--border)}
 .row:last-child{border-bottom:none}
 .pos{color:var(--green)}.neg{color:var(--red)}
-button{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
-button.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
-button.small{padding:6px 10px;font-size:12px;border-radius:9px}
-input,select,textarea{width:100%;padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;margin:4px 0 10px}
-label{font-size:12px;color:var(--muted)}
+button{background:linear-gradient(92deg,var(--pink),var(--purple));color:#fff;border:1px solid rgba(255,255,255,.35);
+border-radius:99px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.5px;
+box-shadow:0 8px 20px rgba(255,93,162,.38),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .12s}
+button:active{transform:scale(.96)}
+button.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);box-shadow:none;backdrop-filter:blur(8px)}
+button.small{padding:6px 12px;font-size:12px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--border);
+background:var(--inputbg);color:var(--text);font-size:15px;margin:5px 0 12px;outline:none;backdrop-filter:blur(8px)}
+input:focus,select:focus,textarea:focus{border-color:var(--pink2);box-shadow:0 0 0 3px rgba(255,93,162,.28)}
+input::placeholder{color:var(--muted);opacity:.75}
+label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.chip{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--border);font-size:11px;margin:2px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1a0b2ee8;backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);z-index:9}
-body.light nav{background:#ffffffea}
-nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:10px 0 8px;font-size:12px}
-nav button.on{color:var(--pink)}
-nav button .ic{display:block;font-size:19px}
-.view{display:none}.view.on{display:block}
-.progress{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple))}
-.warn{color:#fbbf24;font-weight:700}
-canvas{max-width:100%}
-.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;font-size:28px;z-index:9;box-shadow:0 8px 24px #ff5da266}
-dialog{border:1px solid var(--border);border-radius:20px;background:var(--bg2);color:var(--text);width:min(92vw,480px);max-height:88vh;overflow:auto}
-body.light dialog{background:#fff}
-dialog::backdrop{background:#000a}
-.seg{display:flex;gap:6px;margin:8px 0}
-.seg button{flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border)}
-.seg button.on{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.chip{display:inline-block;padding:4px 11px;border-radius:99px;background:var(--card2);
+border:1px solid var(--border);font-size:11px;margin:3px 2px;backdrop-filter:blur(6px)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;
+background:var(--navbg);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:26px;
+padding:7px;z-index:9;box-shadow:0 16px 36px rgba(10,0,30,.4),inset 0 1px 0 rgba(255,255,255,.3);
+max-width:616px;margin:0 auto}
+nav button{flex:1;background:none;color:var(--muted);border:none;border-radius:19px;padding:8px 0 7px;
+font-size:11px;font-weight:700;box-shadow:none}
+nav button.on{color:#fff;background:linear-gradient(120deg,var(--pink),var(--purple));
+box-shadow:0 7px 16px rgba(255,93,162,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+nav button .ic{display:block;font-size:19px;margin-bottom:2px}
+.view{display:none}.view.on{display:block;animation:pop .28s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.progress{height:11px;border-radius:99px;background:rgba(0,0,0,.22);overflow:hidden;border:1px solid var(--border)}
+body.light .progress{background:rgba(168,85,247,.16)}
+.progress i{display:block;height:100%;border-radius:99px;
+background:linear-gradient(90deg,var(--pink2),var(--pink),var(--purple));
+box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.warn{color:#fcd34d;font-weight:800}
+body.light .warn{color:#d97706}
+canvas{max-width:100%;display:block;margin:0 auto}
+.fab{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));width:60px;height:60px;
+border-radius:21px;font-size:30px;font-weight:900;z-index:9;padding:0;
+background:linear-gradient(140deg,var(--pink2),var(--pink) 45%,var(--violet));
+box-shadow:0 14px 30px rgba(255,93,162,.55),inset 0 2px 0 rgba(255,255,255,.65);
+border:2px solid rgba(255,255,255,.55);transform:rotate(-4deg)}
+.fab:active{transform:rotate(-4deg) scale(.93)}
+dialog{border:1px solid var(--border);border-radius:28px;background:linear-gradient(160deg,var(--dlg),var(--bg2));
+color:var(--text);width:min(93vw,480px);max-height:88vh;overflow:auto;padding:22px;
+box-shadow:0 26px 60px rgba(5,0,25,.55)}
+dialog h3{margin:0 0 14px;font-size:19px;font-weight:900}
+dialog::backdrop{background:rgba(18,2,40,.62);backdrop-filter:blur(5px)}
+.seg{display:flex;gap:6px;margin:8px 0 14px;background:var(--inputbg);border:1px solid var(--border);
+border-radius:99px;padding:5px}
+.seg button{flex:1;background:none;color:var(--muted);border:none;box-shadow:none;padding:9px 0}
+.seg button.on{background:linear-gradient(92deg,var(--pink),var(--purple));color:#fff;
+box-shadow:0 6px 14px rgba(255,93,162,.4)}
+@media (min-width:560px){.big{font-size:42px}h1{font-size:33px}}
 </style>
 </head>
 <body>
 <header>
-<h1>💜 粉紫<span class="px">记账</span> ✦</h1>
+<h1><svg class="heart" width="26" height="24" viewBox="0 0 13 12" aria-hidden="true"><path fill="#ff5da2" d="M2 1h3v1H2zM8 1h3v1H8zM1 2h5v1H1zM7 2h5v1H7zM1 3h11v3H1zM2 6h9v1H2zM3 7h7v1H3zM4 8h5v1H4zM5 9h3v1H5zM6 10h1v1H6z"/><path fill="#ffd3e8" d="M2 2h2v1H2zM2 3h1v2H2z"/></svg> 粉紫<span class="px">记账</span> ✦</h1>
 <div class="sub" id="fxInfo">汇率加载中…</div>
 </header>
 <main>
 <section class="view on" id="v-home">
-  <div class="card"><div class="muted">净资产（基准币种 <span id="baseLbl"></span>）</div><div class="big" id="netWorth">—</div>
+  <div class="card hero"><div class="muted">净资产（基准币种 <span id="baseLbl"></span>）</div><div class="big" id="netWorth">—</div>
   <div class="grid3" style="margin-top:8px">
-    <div><div class="muted">本月收入</div><b class="pos" id="mIn">—</b></div>
-    <div><div class="muted">本月支出</div><b class="neg" id="mOut">—</b></div>
-    <div><div class="muted">本月结余</div><b id="mNet">—</b></div>
+    <div class="stat"><div class="muted">本月收入</div><b class="pos" id="mIn">—</b></div>
+    <div class="stat"><div class="muted">本月支出</div><b class="neg" id="mOut">—</b></div>
+    <div class="stat"><div class="muted">本月结余</div><b id="mNet">—</b></div>
   </div>
   <div id="budgetBox" style="margin-top:10px"></div></div>
   <div class="card"><h3>🔍 搜索筛选</h3>
@@ -171,7 +257,7 @@ async function fetchFx(manual){
 }
 function fxText(){const t=S.fx.updated?new Date(S.fx.updated).toLocaleString("zh-CN"):"未更新";
  return "汇率 "+(S.fx.offline?"(缓存/离线) ":"")+"更新于 "+t+" · 1 CNY = "+rate("HKD").toFixed(4)+" HKD / "+rate("USD").toFixed(4)+" USD"}
-function netWorth(){let n=0;S.accounts.forEach(a=>{n+=conv(a.type==="credit"?-a.balance:a.balance,a.currency)});
+function netWorth(){let n=0;S.accounts.forEach(a=>{n+=conv(a.type==="信用卡"?-a.balance:a.balance,a.currency)});
  S.funds.forEach(f=>{n+=conv(f.shares*f.nav,f.currency||"CNY")});return n}
 function monthSums(m){let i=0,o=0;S.txs.forEach(t=>{if(!t.date.startsWith(m))return;
  if(t.type==="in")i+=conv(t.amount,t.currency);if(t.type==="out")o+=conv(t.amount,t.currency)});return{i,o}}
@@ -197,7 +283,7 @@ function render(){
   '<div><button class="ghost small" onclick="delTx(\''+t.id+'\')">删</button></div></div></div>'}).join("")
   :'<div class="muted">还没有账目，点右下角 ＋ 记第一笔吧。</div>';
  // accounts
- const normals=S.accounts.filter(a=>a.type!=="credit"),cards=S.accounts.filter(a=>a.type==="credit");
+ const normals=S.accounts.filter(a=>a.type!=="信用卡"),cards=S.accounts.filter(a=>a.type==="信用卡");
  $("accList").innerHTML=normals.length?normals.map(a=>'<div class="row"><div><b>'+esc(a.name)+'</b> <span class="chip">'+a.type+'</span><div class="muted">'+a.currency+'</div></div><div style="text-align:right"><b>'+fmt(a.balance,a.currency)+'</b>'+(a.currency!==S.settings.base?'<div class="muted">≈'+fmt(conv(a.balance,a.currency))+'</div>':"")+'<div><button class="ghost small" onclick="openAcc(\''+a.id+'\')">改</button> <button class="ghost small" onclick="delAcc(\''+a.id+'\')">删</button></div></div></div>').join(""):'<div class="muted">暂无账户，先添加储蓄卡/现金/支付宝等。</div>';
  $("cardList").innerHTML=cards.length?cards.map(a=>{
   const pct=a.creditLimit?Math.min(100,a.balance/a.creditLimit*100):0;
@@ -263,9 +349,9 @@ function applyTx(t,dir){
  const a=acc(t.accountId);if(!a)return;
  const amtInAccCur=conv(t.amount,t.currency,a.currency);
  if(t.type==="in")a.balance+=dir*amtInAccCur;
- else if(t.type==="out")a.balance+=dir*(a.type==="credit"?amtInAccCur:-amtInAccCur);
+ else if(t.type==="out")a.balance+=dir*(a.type==="信用卡"?amtInAccCur:-amtInAccCur);
  else{a.balance-=dir*amtInAccCur;const to=acc(t.toAccountId);
-  if(to)to.balance+=dir*(to.type==="credit"?-conv(t.amount,t.currency,to.currency):conv(t.amount,t.currency,to.currency));}
+  if(to)to.balance+=dir*(to.type==="信用卡"?-conv(t.amount,t.currency,to.currency):conv(t.amount,t.currency,to.currency));}
 }
 function saveTx(){
  const amt=parseFloat($("fAmt").value);if(!(amt>0)){alert("请输入金额");return}
@@ -275,7 +361,7 @@ function saveTx(){
  if(t.type==="transfer"&&t.accountId===t.toAccountId){alert("转出和转入不能是同一账户");return}
  applyTx(t,1);S.txs.push(t);
  const a=acc(t.accountId);
- if(t.type==="out"&&a&&a.type==="credit"&&a.cashbackRate>0){
+ if(t.type==="out"&&a&&a.type==="信用卡"&&a.cashbackRate>0){
   S.cashbacks.push({id:uid(),cardId:a.id,amount:+(amt*a.cashbackRate/100).toFixed(2),currency:t.currency,date:t.date,note:"预计返现 "+a.cashbackRate+"%"});
  }
  save();closeDlg();render();
@@ -289,7 +375,7 @@ function openAcc(id){
  '<label>名称</label><input id="aName" value="'+esc(a.name)+'" placeholder="如 招行储蓄卡 / 支付宝 / 汇丰信用卡">'+
  '<div class="grid2"><div><label>类型</label><select id="aType">'+["储蓄卡","现金","支付宝","微信","信用卡","其他"].map(t=>'<option '+(t===a.type?"selected":"")+'>'+t+'</option>').join("")+'</select></div>'+
  '<div><label>币种</label><select id="aCur">'+curOpts(a.currency)+'</select></div></div>'+
- '<label>'+(a.type==="credit"?"当前待还金额":"当前余额")+'</label><input id="aBal" type="number" step="0.01" value="'+a.balance+'">'+
+ '<label>'+(a.type==="信用卡"?"当前待还金额":"当前余额")+'</label><input id="aBal" type="number" step="0.01" value="'+a.balance+'">'+
  '<div class="muted">信用卡专属（类型选信用卡时填）：</div>'+
  '<div class="grid2"><div><label>额度</label><input id="aLimit" type="number" step="0.01" value="'+(a.creditLimit||0)+'"></div>'+
  '<div><label>返现率 %</label><input id="aCb" type="number" step="0.01" value="'+(a.cashbackRate||0)+'"></div></div>'+
@@ -306,7 +392,7 @@ function saveAcc(id){
 }
 function delAcc(id){if(!confirm("删除账户？相关账目保留但不再关联。"))return;S.accounts=S.accounts.filter(a=>a.id!==id);save();render()}
 function openRepay(cardId){
- const c=acc(cardId);const src=S.accounts.filter(a=>a.type!=="credit");
+ const c=acc(cardId);const src=S.accounts.filter(a=>a.type!=="信用卡");
  if(!src.length){alert("先添加一个储蓄账户用于还款");return}
  showDlg('<h3>信用卡还款 · '+esc(c.name)+'</h3><div class="muted">待还 '+fmt(c.balance,c.currency)+'，还款将从储蓄账户扣除（跨币种按实时汇率折算）。</div>'+
  '<label>还款金额（'+c.currency+'）</label><input id="rAmt" type="number" step="0.01" value="'+c.balance+'">'+
