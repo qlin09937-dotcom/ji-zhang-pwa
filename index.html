@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7b2ff7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="记账">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>粉紫记账</title>
+<style>
+:root{--bg:#1a0b2e;--bg2:#2d1152;--card:#ffffff14;--card2:#ffffff1f;--text:#fff5fb;--muted:#d9b8e8;--pink:#ff5da2;--purple:#a855f7;--red:#fb7185;--green:#4ade80;--border:#ffffff2b}
+body.light{--bg:#fdf2f8;--bg2:#ede9fe;--card:#ffffffcc;--card2:#fff;--text:#3b0764;--muted:#7e57a8;--border:#e9d5ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:linear-gradient(150deg,var(--bg),var(--bg2) 55%,#4c1d95);background-attachment:fixed;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.light{background:linear-gradient(150deg,#fdf2f8,#ede9fe 60%,#dbeafe)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:26px 26px}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px;position:relative}
+h1{margin:0;font-size:24px;letter-spacing:1px}
+h1 .px{color:var(--pink);text-shadow:2px 2px 0 var(--purple)}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{padding:8px 14px;max-width:640px;margin:0 auto;position:relative}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin:10px 0;backdrop-filter:blur(8px)}
+.card h3{margin:0 0 10px;font-size:15px}
+.big{font-size:30px;font-weight:800}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border)}
+.row:last-child{border-bottom:none}
+.pos{color:var(--green)}.neg{color:var(--red)}
+button{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
+button.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+button.small{padding:6px 10px;font-size:12px;border-radius:9px}
+input,select,textarea{width:100%;padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;margin:4px 0 10px}
+label{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--border);font-size:11px;margin:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1a0b2ee8;backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+body.light nav{background:#ffffffea}
+nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:10px 0 8px;font-size:12px}
+nav button.on{color:var(--pink)}
+nav button .ic{display:block;font-size:19px}
+.view{display:none}.view.on{display:block}
+.progress{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple))}
+.warn{color:#fbbf24;font-weight:700}
+canvas{max-width:100%}
+.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;font-size:28px;z-index:9;box-shadow:0 8px 24px #ff5da266}
+dialog{border:1px solid var(--border);border-radius:20px;background:var(--bg2);color:var(--text);width:min(92vw,480px);max-height:88vh;overflow:auto}
+body.light dialog{background:#fff}
+dialog::backdrop{background:#000a}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.seg button.on{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
+</style>
+</head>
+<body>
+<header>
+<h1>💜 粉紫<span class="px">记账</span> ✦</h1>
+<div class="sub" id="fxInfo">汇率加载中…</div>
+</header>
+<main>
+<section class="view on" id="v-home">
+  <div class="card"><div class="muted">净资产（基准币种 <span id="baseLbl"></span>）</div><div class="big" id="netWorth">—</div>
+  <div class="grid3" style="margin-top:8px">
+    <div><div class="muted">本月收入</div><b class="pos" id="mIn">—</b></div>
+    <div><div class="muted">本月支出</div><b class="neg" id="mOut">—</b></div>
+    <div><div class="muted">本月结余</div><b id="mNet">—</b></div>
+  </div>
+  <div id="budgetBox" style="margin-top:10px"></div></div>
+  <div class="card"><h3>🔍 搜索筛选</h3>
+    <input id="q" placeholder="搜索备注 / 分类 / 标签" oninput="render()">
+    <div class="grid2"><input type="month" id="qMonth" onchange="render()">
+    <select id="qType" onchange="render()"><option value="">全部类型</option><option value="out">支出</option><option value="in">收入</option><option value="transfer">转账/还款</option></select></div>
+  </div>
+  <div class="card"><h3>🧾 明细</h3><div id="txList"></div></div>
+</section>
+<section class="view" id="v-assets">
+  <div class="card"><h3>🏦 账户</h3><div id="accList"></div>
+  <button class="ghost" onclick="openAcc()">＋ 添加账户</button></div>
+  <div class="card"><h3>💳 信用卡</h3><div id="cardList"></div>
+  <div class="muted">刷卡只记欠款，不扣储蓄卡；点「还款」才从储蓄账户扣除，跨币种按实时汇率折算。</div></div>
+  <div class="card"><h3>🎁 Cashback 返现</h3><div id="cbList"></div></div>
+</section>
+<section class="view" id="v-funds">
+  <div class="card"><h3>📈 基金持仓</h3><div id="fundList"></div>
+  <button class="ghost" onclick="openFund()">＋ 添加基金</button></div>
+  <div class="card"><h3>🔁 定投计划</h3><div id="dcaList"></div>
+  <button class="ghost" onclick="openDca()">＋ 添加定投计划</button>
+  <div class="muted">到期计划会在打开 app 时提示；点「执行」按填写净值扣款入账并更新份额。净值需手动更新。</div></div>
+</section>
+<section class="view" id="v-stats">
+  <div class="card"><h3>🥧 本月支出分类占比</h3><canvas id="pie" width="320" height="220"></canvas><div id="pieLegend"></div></div>
+  <div class="card"><h3>📊 近6个月收支走势</h3><canvas id="bars" width="340" height="200"></canvas></div>
+  <div class="card"><h3>🗓 年度汇总</h3><div id="yearBox"></div></div>
+</section>
+<section class="view" id="v-settings">
+  <div class="card"><h3>⚙️ 设置</h3>
+    <label>基准币种（总资产折算）</label><select id="baseCur" onchange="setBase(this.value)"></select>
+    <label>主题</label><select id="themeSel" onchange="setTheme(this.value)"><option value="dark">深色</option><option value="light">浅色</option><option value="auto">跟随系统</option></select>
+    <button class="ghost" onclick="fetchFx(true)">🔄 刷新实时汇率</button>
+    <div class="muted" id="fxDetail" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><h3>🎯 月度预算</h3>
+    <div class="grid2"><div><label>金额</label><input id="budgetAmt" type="number" step="0.01"></div>
+    <div><label>币种</label><select id="budgetCur"></select></div></div>
+    <button onclick="saveBudget()">保存预算</button>
+  </div>
+  <div class="card"><h3>🏷 分类管理</h3><div id="catList"></div>
+    <div class="grid2"><input id="newCat" placeholder="新分类名"><button class="ghost" onclick="addCat()">添加分类</button></div>
+  </div>
+  <div class="card"><h3>🔁 周期性收支</h3><div id="recList"></div>
+    <button class="ghost" onclick="openRec()">＋ 添加周期收支</button>
+    <div class="muted">每月固定日自动补记（打开 app 时检查）。</div>
+  </div>
+  <div class="card"><h3>💾 数据</h3>
+    <div class="grid2"><button class="ghost" onclick="exportCsv()">导出 CSV</button>
+    <button class="ghost" onclick="exportJson()">导出备份 JSON</button></div>
+    <label style="margin-top:10px;display:block">导入备份 JSON / CSV</label>
+    <input type="file" id="importFile" accept=".json,.csv" onchange="importData(this)">
+    <button class="ghost" onclick="if(confirm('确定清空全部数据？')){localStorage.removeItem(KEY);location.reload()}">🗑 清空数据</button>
+    <div class="muted">数据只存在本机浏览器 localStorage，不上传。换手机前请先导出备份。</div>
+  </div>
+  <div class="card"><h3>📱 安装到主屏幕</h3><div class="muted">iPhone Safari：分享按钮 →「添加到主屏幕」。Android Chrome：菜单 →「安装应用 / 添加到主屏幕」。安装后全屏启动、离线可用。</div></div>
+</section>
+</main>
+<button class="fab" onclick="openTx()">＋</button>
+<nav>
+<button class="on" data-v="home" onclick="go('home',this)"><span class="ic">🧾</span>明细</button>
+<button data-v="assets" onclick="go('assets',this)"><span class="ic">💳</span>资产</button>
+<button data-v="funds" onclick="go('funds',this)"><span class="ic">📈</span>基金</button>
+<button data-v="stats" onclick="go('stats',this)"><span class="ic">📊</span>统计</button>
+<button data-v="settings" onclick="go('settings',this)"><span class="ic">⚙️</span>设置</button>
+</nav>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<script>
+"use strict";
+const KEY="jizhang_pwa_v1";
+const CURS=["CNY","HKD","USD","JPY","EUR","GBP","TWD","SGD","AUD"];
+const SYM={CNY:"¥",HKD:"HK$",USD:"$",JPY:"¥",EUR:"€",GBP:"£",TWD:"NT$",SGD:"S$",AUD:"A$"};
+const DEF_CATS=["餐饮","交通","购物","娱乐","医疗","学习","住房","通讯","旅行","工资","奖金","投资收益","其他"];
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.accounts)return s}catch(e){}
+ return{accounts:[],txs:[],funds:[],dcaPlans:[],cashbacks:[],recurring:[],categories:[...DEF_CATS],
+ budget:{amount:0,currency:"CNY"},settings:{base:"CNY",theme:"dark"},fx:{rates:{CNY:1,HKD:1.09,USD:0.14,JPY:21,EUR:0.13,GBP:0.11,TWD:4.5,SGD:0.18,AUD:0.21},updated:0,offline:true}};}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function rate(c){return S.fx.rates[c]||1}
+function conv(amt,from,to){to=to||S.settings.base;if(from===to)return amt;return amt/rate(from)*rate(to)}
+function fmt(amt,cur){cur=cur||S.settings.base;return (SYM[cur]||cur+" ")+Number(amt).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function acc(id){return S.accounts.find(a=>a.id===id)}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function thisMonth(){return today().slice(0,7)}
+function curOpts(sel){return CURS.map(c=>'<option '+(c===sel?"selected":"")+'>'+c+'</option>').join("")}
+function accOpts(sel,filter){return S.accounts.filter(filter||(()=>true)).map(a=>'<option value="'+a.id+'" '+(a.id===sel?"selected":"")+'>'+esc(a.name)+' ('+a.currency+')</option>').join("")}
+function catOpts(sel){return S.categories.map(c=>'<option '+(c===sel?"selected":"")+'>'+esc(c)+'</option>').join("")}
+function go(v,btn){document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));$("v-"+v).classList.add("on");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render()}
+function showDlg(html){$("dlgBody").innerHTML=html;$("dlg").showModal()}
+function closeDlg(){$("dlg").close()}
+async function fetchFx(manual){
+ try{const r=await fetch("https://open.er-api.com/v6/latest/CNY");const j=await r.json();
+  if(j&&j.rates){S.fx={rates:j.rates,updated:Date.now(),offline:false};save();render();if(manual)alert("汇率已更新");return}}
+ catch(e){}
+ S.fx.offline=true;save();render();if(manual)alert("获取汇率失败，使用缓存汇率");
+}
+function fxText(){const t=S.fx.updated?new Date(S.fx.updated).toLocaleString("zh-CN"):"未更新";
+ return "汇率 "+(S.fx.offline?"(缓存/离线) ":"")+"更新于 "+t+" · 1 CNY = "+rate("HKD").toFixed(4)+" HKD / "+rate("USD").toFixed(4)+" USD"}
+function netWorth(){let n=0;S.accounts.forEach(a=>{n+=conv(a.type==="credit"?-a.balance:a.balance,a.currency)});
+ S.funds.forEach(f=>{n+=conv(f.shares*f.nav,f.currency||"CNY")});return n}
+function monthSums(m){let i=0,o=0;S.txs.forEach(t=>{if(!t.date.startsWith(m))return;
+ if(t.type==="in")i+=conv(t.amount,t.currency);if(t.type==="out")o+=conv(t.amount,t.currency)});return{i,o}}
+function render(){
+ document.body.classList.toggle("light",S.settings.theme==="light"||(S.settings.theme==="auto"&&matchMedia("(prefers-color-scheme: light)").matches));
+ $("fxInfo").textContent=fxText();$("fxDetail").textContent=fxText()+"（来源 open.er-api.com）";
+ $("baseLbl").textContent=S.settings.base;$("netWorth").textContent=fmt(netWorth());
+ const ms=monthSums(thisMonth());$("mIn").textContent=fmt(ms.i);$("mOut").textContent=fmt(ms.o);
+ $("mNet").textContent=fmt(ms.i-ms.o);$("mNet").className=ms.i-ms.o>=0?"pos":"neg";
+ // budget
+ if(S.budget.amount>0){const b=conv(S.budget.amount,S.budget.currency);const pct=Math.min(100,ms.o/b*100);
+  $("budgetBox").innerHTML='<div class="muted">本月预算 '+fmt(b)+'，已用 '+fmt(ms.o)+' ('+pct.toFixed(0)+'%) '+(pct>=100?'<span class="warn">⚠ 已超支</span>':pct>=80?'<span class="warn">⚠ 已用80%</span>':"")+'</div><div class="progress"><i style="width:'+pct+'%"></i></div>';
+ }else $("budgetBox").innerHTML="";
+ // tx list
+ const q=($("q").value||"").trim(),qm=$("qMonth").value,qt=$("qType").value;
+ const list=S.txs.filter(t=>(!qm||t.date.startsWith(qm))&&(!qt||t.type===qt)&&(!q||(t.note+" "+t.category+" "+(t.tags||"")).includes(q)))
+  .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ $("txList").innerHTML=list.length?list.slice(0,200).map(t=>{
+  const a=acc(t.accountId),sign=t.type==="in"?"+":t.type==="out"?"-":"⇄";
+  return '<div class="row"><div><b>'+esc(t.category||"转账")+'</b> <span class="muted">'+t.date+'</span><div class="muted">'+esc(a?a.name:"")+(t.toAccountId&&acc(t.toAccountId)?" → "+esc(acc(t.toAccountId).name):"")+" "+esc(t.note||"")+" "+esc(t.tags||"")+'</div></div>'+
+  '<div style="text-align:right"><b class="'+(t.type==="in"?"pos":t.type==="out"?"neg":"")+'">'+sign+fmt(t.amount,t.currency)+'</b>'+
+  (t.currency!==S.settings.base?'<div class="muted">≈'+fmt(conv(t.amount,t.currency))+'</div>':"")+
+  '<div><button class="ghost small" onclick="delTx(\''+t.id+'\')">删</button></div></div></div>'}).join("")
+  :'<div class="muted">还没有账目，点右下角 ＋ 记第一笔吧。</div>';
+ // accounts
+ const normals=S.accounts.filter(a=>a.type!=="credit"),cards=S.accounts.filter(a=>a.type==="credit");
+ $("accList").innerHTML=normals.length?normals.map(a=>'<div class="row"><div><b>'+esc(a.name)+'</b> <span class="chip">'+a.type+'</span><div class="muted">'+a.currency+'</div></div><div style="text-align:right"><b>'+fmt(a.balance,a.currency)+'</b>'+(a.currency!==S.settings.base?'<div class="muted">≈'+fmt(conv(a.balance,a.currency))+'</div>':"")+'<div><button class="ghost small" onclick="openAcc(\''+a.id+'\')">改</button> <button class="ghost small" onclick="delAcc(\''+a.id+'\')">删</button></div></div></div>').join(""):'<div class="muted">暂无账户，先添加储蓄卡/现金/支付宝等。</div>';
+ $("cardList").innerHTML=cards.length?cards.map(a=>{
+  const pct=a.creditLimit?Math.min(100,a.balance/a.creditLimit*100):0;
+  return '<div class="row"><div><b>'+esc(a.name)+'</b><div class="muted">账单日 '+a.billDay+' 号 · 还款日 '+a.repayDay+' 号 · 额度 '+fmt(a.creditLimit||0,a.currency)+' · 返现 '+(a.cashbackRate||0)+'%</div><div class="progress" style="margin-top:6px"><i style="width:'+pct+'%"></i></div></div>'+
+  '<div style="text-align:right"><div class="muted">待还</div><b class="neg">'+fmt(a.balance,a.currency)+'</b>'+(a.currency!==S.settings.base?'<div class="muted">≈'+fmt(conv(a.balance,a.currency))+'</div>':"")+
+  '<div><button class="small" onclick="openRepay(\''+a.id+'\')">还款</button> <button class="ghost small" onclick="openAcc(\''+a.id+'\')">改</button></div></div></div>'}).join(""):'<div class="muted">暂无信用卡，在「添加账户」里类型选信用卡。</div>';
+ const cbTotal=S.cashbacks.reduce((s,c)=>s+conv(c.amount,c.currency),0);
+ $("cbList").innerHTML='<div class="row"><span>累计返现（折算）</span><b class="pos">'+fmt(cbTotal)+'</b></div>'+
+  (S.cashbacks.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(c=>'<div class="row"><div>'+esc(acc(c.cardId)?acc(c.cardId).name:"")+' <span class="muted">'+c.date+" "+esc(c.note||"")+'</span></div><b class="pos">+'+fmt(c.amount,c.currency)+'</b></div>').join("")||'<div class="muted">刷信用卡时按返现率自动记录预计返现。</div>');
+ // funds
+ $("fundList").innerHTML=S.funds.length?S.funds.map(f=>{const mv=f.shares*f.nav,pl=mv-f.cost;
+  return '<div class="row"><div><b>'+esc(f.name)+'</b><div class="muted">份额 '+f.shares.toFixed(2)+' · 净值 '+f.nav+' · 成本 '+fmt(f.cost,f.currency)+'</div></div>'+
+  '<div style="text-align:right"><b>'+fmt(mv,f.currency)+'</b><div class="'+(pl>=0?"pos":"neg")+'">'+(pl>=0?"+":"")+fmt(pl,f.currency)+'</div>'+
+  '<div><button class="ghost small" onclick="openFund(\''+f.id+'\')">改净值</button> <button class="ghost small" onclick="delFund(\''+f.id+'\')">删</button></div></div></div>'}).join(""):'<div class="muted">暂无基金持仓。</div>';
+ const wd=["周日","周一","周二","周三","周四","周五","周六"];
+ $("dcaList").innerHTML=S.dcaPlans.length?S.dcaPlans.map(p=>{const f=S.funds.find(x=>x.id===p.fundId);
+  return '<div class="row"><div><b>'+esc(f?f.name:"基金")+'</b><div class="muted">每'+wd[p.weekday]+' 定投 '+fmt(p.amount,p.currency)+' · 扣款 '+(acc(p.accountId)?esc(acc(p.accountId).name):"")+(p.active?"":" · 已停用")+'</div></div>'+
+  '<div><button class="small" onclick="execDca(\''+p.id+'\')">执行</button> <button class="ghost small" onclick="toggleDca(\''+p.id+'\')">'+(p.active?"停用":"启用")+'</button> <button class="ghost small" onclick="delDca(\''+p.id+'\')">删</button></div></div>'}).join(""):'<div class="muted">暂无定投计划，例如每周四定投10元。</div>';
+ // settings
+ $("baseCur").innerHTML=curOpts(S.settings.base);$("budgetCur").innerHTML=curOpts(S.budget.currency);
+ $("themeSel").value=S.settings.theme;$("budgetAmt").value=S.budget.amount||"";
+ $("catList").innerHTML=S.categories.map(c=>'<span class="chip">'+esc(c)+' <a href="#" onclick="delCat(\''+esc(c)+'\');return false" style="color:inherit">✕</a></span>').join("");
+ $("recList").innerHTML=S.recurring.length?S.recurring.map(r=>'<div class="row"><div><b>'+esc(r.category)+'</b> <span class="muted">每月'+r.day+'号 '+(r.type==="in"?"收入":"支出")+" "+esc(r.note||"")+'</span></div><div><b>'+fmt(r.amount,r.currency)+'</b> <button class="ghost small" onclick="delRec(\''+r.id+'\')">删</button></div></div>').join(""):'<div class="muted">暂无周期收支。</div>';
+ drawStats();
+}
+function drawStats(){
+ const byCat={};S.txs.forEach(t=>{if(t.type==="out"&&t.date.startsWith(thisMonth()))byCat[t.category]=(byCat[t.category]||0)+conv(t.amount,t.currency)});
+ const entries=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);const total=entries.reduce((s,e)=>s+e[1],0);
+ const colors=["#ff5da2","#a855f7","#5eead4","#fbbf24","#60a5fa","#fb7185","#4ade80","#f472b6","#818cf8","#facc15"];
+ const c=$("pie"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+ if(!total){ctx.fillStyle="#d9b8e8";ctx.font="14px sans-serif";ctx.fillText("本月暂无支出",110,110)}
+ let ang=-Math.PI/2;entries.forEach((e,i)=>{const a=e[1]/total*Math.PI*2;ctx.beginPath();ctx.moveTo(110,110);
+  ctx.arc(110,110,85,ang,ang+a);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ang+=a});
+ $("pieLegend").innerHTML=entries.map((e,i)=>'<span class="chip"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+colors[i%colors.length]+'"></i> '+esc(e[0])+" "+fmt(e[1])+" ("+(e[1]/total*100).toFixed(0)+"%)</span>").join("");
+ const months=[];const d=new Date();for(let i=5;i>=0;i--){const dd=new Date(d.getFullYear(),d.getMonth()-i,1);
+  months.push(dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0"))}
+ const data=months.map(m=>monthSums(m));const max=Math.max(1,...data.flatMap(x=>[x.i,x.o]));
+ const b=$("bars"),bx=b.getContext("2d");bx.clearRect(0,0,b.width,b.height);
+ data.forEach((x,i)=>{const gx=18+i*54;
+  bx.fillStyle="#4ade80";bx.fillRect(gx,170-x.i/max*140,16,x.i/max*140);
+  bx.fillStyle="#fb7185";bx.fillRect(gx+18,170-x.o/max*140,16,x.o/max*140);
+  bx.fillStyle="#d9b8e8";bx.font="11px sans-serif";bx.fillText(months[i].slice(5)+"月",gx,188)});
+ const y=today().slice(0,4);let yi=0,yo=0;S.txs.forEach(t=>{if(t.date.startsWith(y)){if(t.type==="in")yi+=conv(t.amount,t.currency);if(t.type==="out")yo+=conv(t.amount,t.currency)}});
+ $("yearBox").innerHTML='<div class="row"><span>'+y+' 年收入</span><b class="pos">'+fmt(yi)+'</b></div><div class="row"><span>'+y+' 年支出</span><b class="neg">'+fmt(yo)+'</b></div><div class="row"><span>结余</span><b>'+fmt(yi-yo)+'</b></div>';
+}
+// ---- transactions ----
+let txType="out";
+function openTx(){
+ if(!S.accounts.length){alert("先去「资产」添加一个账户吧");go("assets");return}
+ showDlg('<h3>记一笔</h3><div class="seg">'+["out","in","transfer"].map(t=>'<button class="'+(txType===t?"on":"")+'" onclick="txType=\''+t+'\';openTx()">'+({out:"支出",in:"收入",transfer:"转账"}[t])+'</button>').join("")+'</div>'+
+ '<label>金额</label><input id="fAmt" type="number" step="0.01" inputmode="decimal">'+
+ '<div class="grid2"><div><label>币种</label><select id="fCur">'+curOpts(S.settings.base)+'</select></div>'+
+ '<div><label>日期</label><input id="fDate" type="date" value="'+today()+'"></div></div>'+
+ '<label>'+(txType==="transfer"?"转出账户":"账户")+'</label><select id="fAcc" onchange="syncCur()">'+accOpts()+'</select>'+
+ (txType==="transfer"?'<label>转入账户</label><select id="fTo">'+accOpts()+'</select>':'<label>分类</label><select id="fCat">'+catOpts()+'</select>')+
+ '<label>备注</label><input id="fNote" placeholder="备注">'+
+ '<label>标签（空格分隔）</label><input id="fTags" placeholder="#标签">'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="saveTx()">保存</button></div>');
+ syncCur();
+}
+function syncCur(){const a=acc($("fAcc").value);if(a)$("fCur").value=a.currency}
+function applyTx(t,dir){
+ const a=acc(t.accountId);if(!a)return;
+ const amtInAccCur=conv(t.amount,t.currency,a.currency);
+ if(t.type==="in")a.balance+=dir*amtInAccCur;
+ else if(t.type==="out")a.balance+=dir*(a.type==="credit"?amtInAccCur:-amtInAccCur);
+ else{a.balance-=dir*amtInAccCur;const to=acc(t.toAccountId);
+  if(to)to.balance+=dir*(to.type==="credit"?-conv(t.amount,t.currency,to.currency):conv(t.amount,t.currency,to.currency));}
+}
+function saveTx(){
+ const amt=parseFloat($("fAmt").value);if(!(amt>0)){alert("请输入金额");return}
+ const t={id:uid(),type:txType,amount:amt,currency:$("fCur").value,date:$("fDate").value||today(),
+  accountId:$("fAcc").value,toAccountId:txType==="transfer"?$("fTo").value:null,
+  category:txType==="transfer"?"转账":$("fCat").value,note:$("fNote").value.trim(),tags:$("fTags").value.trim()};
+ if(t.type==="transfer"&&t.accountId===t.toAccountId){alert("转出和转入不能是同一账户");return}
+ applyTx(t,1);S.txs.push(t);
+ const a=acc(t.accountId);
+ if(t.type==="out"&&a&&a.type==="credit"&&a.cashbackRate>0){
+  S.cashbacks.push({id:uid(),cardId:a.id,amount:+(amt*a.cashbackRate/100).toFixed(2),currency:t.currency,date:t.date,note:"预计返现 "+a.cashbackRate+"%"});
+ }
+ save();closeDlg();render();
+}
+function delTx(id){const t=S.txs.find(x=>x.id===id);if(!t||!confirm("删除这笔并回滚账户余额？"))return;
+ applyTx(t,-1);S.txs=S.txs.filter(x=>x.id!==id);save();render()}
+// ---- accounts / cards ----
+function openAcc(id){
+ const a=id?acc(id):{name:"",type:"储蓄卡",currency:S.settings.base,balance:0,creditLimit:0,billDay:1,repayDay:10,cashbackRate:0};
+ showDlg('<h3>'+(id?"编辑":"添加")+'账户</h3>'+
+ '<label>名称</label><input id="aName" value="'+esc(a.name)+'" placeholder="如 招行储蓄卡 / 支付宝 / 汇丰信用卡">'+
+ '<div class="grid2"><div><label>类型</label><select id="aType">'+["储蓄卡","现金","支付宝","微信","信用卡","其他"].map(t=>'<option '+(t===a.type?"selected":"")+'>'+t+'</option>').join("")+'</select></div>'+
+ '<div><label>币种</label><select id="aCur">'+curOpts(a.currency)+'</select></div></div>'+
+ '<label>'+(a.type==="credit"?"当前待还金额":"当前余额")+'</label><input id="aBal" type="number" step="0.01" value="'+a.balance+'">'+
+ '<div class="muted">信用卡专属（类型选信用卡时填）：</div>'+
+ '<div class="grid2"><div><label>额度</label><input id="aLimit" type="number" step="0.01" value="'+(a.creditLimit||0)+'"></div>'+
+ '<div><label>返现率 %</label><input id="aCb" type="number" step="0.01" value="'+(a.cashbackRate||0)+'"></div></div>'+
+ '<div class="grid2"><div><label>账单日（号）</label><input id="aBill" type="number" min="1" max="31" value="'+(a.billDay||1)+'"></div>'+
+ '<div><label>还款日（号）</label><input id="aRepay" type="number" min="1" max="31" value="'+(a.repayDay||10)+'"></div></div>'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="saveAcc(\''+(id||"")+'\')">保存</button></div>');
+}
+function saveAcc(id){
+ const data={name:$("aName").value.trim()||"账户",type:$("aType").value,currency:$("aCur").value,
+  balance:parseFloat($("aBal").value)||0,creditLimit:parseFloat($("aLimit").value)||0,
+  cashbackRate:parseFloat($("aCb").value)||0,billDay:+$("aBill").value||1,repayDay:+$("aRepay").value||10};
+ if(id)Object.assign(acc(id),data);else S.accounts.push({id:uid(),...data});
+ save();closeDlg();render();
+}
+function delAcc(id){if(!confirm("删除账户？相关账目保留但不再关联。"))return;S.accounts=S.accounts.filter(a=>a.id!==id);save();render()}
+function openRepay(cardId){
+ const c=acc(cardId);const src=S.accounts.filter(a=>a.type!=="credit");
+ if(!src.length){alert("先添加一个储蓄账户用于还款");return}
+ showDlg('<h3>信用卡还款 · '+esc(c.name)+'</h3><div class="muted">待还 '+fmt(c.balance,c.currency)+'，还款将从储蓄账户扣除（跨币种按实时汇率折算）。</div>'+
+ '<label>还款金额（'+c.currency+'）</label><input id="rAmt" type="number" step="0.01" value="'+c.balance+'">'+
+ '<label>扣款账户</label><select id="rSrc" onchange="repayHint(\''+cardId+'\')">'+src.map(a=>'<option value="'+a.id+'">'+esc(a.name)+' ('+a.currency+' 余额 '+fmt(a.balance,a.currency)+')</option>').join("")+'</select>'+
+ '<div class="muted" id="rHint"></div>'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="doRepay(\''+cardId+'\')">确认还款</button></div>');
+ repayHint(cardId);
+}
+function repayHint(cardId){const c=acc(cardId),s=acc($("rSrc").value),amt=parseFloat($("rAmt").value)||c.balance;
+ $("rHint").textContent=s&&s.currency!==c.currency?"预计从 "+s.name+" 扣除 ≈ "+fmt(conv(amt,c.currency,s.currency),s.currency):""}
+function doRepay(cardId){
+ const c=acc(cardId),amt=parseFloat($("rAmt").value);if(!(amt>0)){alert("请输入还款金额");return}
+ const t={id:uid(),type:"transfer",amount:amt,currency:c.currency,date:today(),accountId:$("rSrc").value,
+  toAccountId:cardId,category:"信用卡还款",note:"还 "+c.name,tags:""};
+ applyTx(t,1);S.txs.push(t);save();closeDlg();render();alert("还款完成，待还剩余 "+fmt(c.balance,c.currency));
+}
+// ---- funds & DCA ----
+function openFund(id){
+ const f=id?S.funds.find(x=>x.id===id):{name:"",shares:0,cost:0,nav:1,currency:"CNY"};
+ showDlg('<h3>'+(id?"编辑":"添加")+'基金</h3>'+
+ '<label>基金名称</label><input id="fdName" value="'+esc(f.name)+'" placeholder="如 摩根标普500指数(QDII)A">'+
+ '<div class="grid2"><div><label>持有份额</label><input id="fdShares" type="number" step="0.0001" value="'+f.shares+'"></div>'+
+ '<div><label>总成本</label><input id="fdCost" type="number" step="0.01" value="'+f.cost+'"></div></div>'+
+ '<div class="grid2"><div><label>最新净值</label><input id="fdNav" type="number" step="0.0001" value="'+f.nav+'"></div>'+
+ '<div><label>币种</label><select id="fdCur">'+curOpts(f.currency)+'</select></div></div>'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="saveFund(\''+(id||"")+'\')">保存</button></div>');
+}
+function saveFund(id){const data={name:$("fdName").value.trim()||"基金",shares:parseFloat($("fdShares").value)||0,
+ cost:parseFloat($("fdCost").value)||0,nav:parseFloat($("fdNav").value)||1,currency:$("fdCur").value};
+ if(id)Object.assign(S.funds.find(x=>x.id===id),data);else S.funds.push({id:uid(),...data});
+ save();closeDlg();render()}
+function delFund(id){if(confirm("删除该基金持仓？")){S.funds=S.funds.filter(f=>f.id!==id);save();render()}}
+function openDca(){
+ if(!S.funds.length){alert("先添加基金");return}
+ if(!S.accounts.length){alert("先添加扣款账户");return}
+ const wd=["周日","周一","周二","周三","周四","周五","周六"];
+ showDlg('<h3>添加定投计划</h3>'+
+ '<label>基金</label><select id="dFund">'+S.funds.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join("")+'</select>'+
+ '<div class="grid2"><div><label>每期金额</label><input id="dAmt" type="number" step="0.01" value="10"></div>'+
+ '<div><label>币种</label><select id="dCur">'+curOpts("CNY")+'</select></div></div>'+
+ '<div class="grid2"><div><label>每周几扣款</label><select id="dWd">'+wd.map((w,i)=>'<option value="'+i+'" '+(i===4?"selected":"")+'>'+w+'</option>').join("")+'</select></div>'+
+ '<div><label>扣款账户</label><select id="dAcc">'+accOpts()+'</select></div></div>'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="saveDca()">保存</button></div>');
+}
+function saveDca(){S.dcaPlans.push({id:uid(),fundId:$("dFund").value,amount:parseFloat($("dAmt").value)||0,
+ currency:$("dCur").value,weekday:+$("dWd").value,accountId:$("dAcc").value,active:true,lastRun:""});
+ save();closeDlg();render()}
+function toggleDca(id){const p=S.dcaPlans.find(x=>x.id===id);p.active=!p.active;save();render()}
+function delDca(id){if(confirm("删除定投计划？")){S.dcaPlans=S.dcaPlans.filter(p=>p.id!==id);save();render()}}
+function execDca(id){
+ const p=S.dcaPlans.find(x=>x.id===id),f=S.funds.find(x=>x.id===p.fundId);if(!f)return;
+ showDlg('<h3>执行定投 · '+esc(f.name)+'</h3>'+
+ '<label>本期金额（'+p.currency+'）</label><input id="eAmt" type="number" step="0.01" value="'+p.amount+'">'+
+ '<label>确认净值</label><input id="eNav" type="number" step="0.0001" value="'+f.nav+'">'+
+ '<div class="muted">将从 '+(acc(p.accountId)?esc(acc(p.accountId).name):"")+' 扣款，份额 = 金额 ÷ 净值，并同步基金净值。</div>'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="doExecDca(\''+id+'\')">确认执行</button></div>');
+}
+function doExecDca(id){
+ const p=S.dcaPlans.find(x=>x.id===id),f=S.funds.find(x=>x.id===p.fundId);
+ const amt=parseFloat($("eAmt").value),nav=parseFloat($("eNav").value);
+ if(!(amt>0&&nav>0)){alert("金额和净值都要大于0");return}
+ const amtFundCur=conv(amt,p.currency,f.currency);
+ f.shares+=amtFundCur/nav;f.cost+=amtFundCur;f.nav=nav;p.lastRun=today();
+ const t={id:uid(),type:"out",amount:amt,currency:p.currency,date:today(),accountId:p.accountId,
+  toAccountId:null,category:"投资",note:"定投 "+f.name,tags:"#定投"};
+ applyTx(t,1);S.txs.push(t);save();closeDlg();render();
+ alert("定投完成，新增份额 "+(amtFundCur/nav).toFixed(4));
+}
+// ---- recurring ----
+function openRec(){
+ if(!S.accounts.length){alert("先添加账户");return}
+ showDlg('<h3>添加周期收支</h3>'+
+ '<div class="seg"><button id="recOut" class="on" onclick="recType=\'out\';recSeg()">支出</button><button id="recIn" onclick="recType=\'in\';recSeg()">收入</button></div>'+
+ '<label>分类</label><select id="rcCat">'+catOpts()+'</select>'+
+ '<div class="grid2"><div><label>金额</label><input id="rcAmt" type="number" step="0.01"></div>'+
+ '<div><label>币种</label><select id="rcCur">'+curOpts(S.settings.base)+'</select></div></div>'+
+ '<div class="grid2"><div><label>每月几号</label><input id="rcDay" type="number" min="1" max="28" value="1"></div>'+
+ '<div><label>账户</label><select id="rcAcc">'+accOpts()+'</select></div></div>'+
+ '<label>备注</label><input id="rcNote">'+
+ '<div class="grid2"><button class="ghost" onclick="closeDlg()">取消</button><button onclick="saveRec()">保存</button></div>');
+}
+let recType="out";
+function recSeg(){$("recOut").classList.toggle("on",recType==="out");$("recIn").classList.toggle("on",recType==="in")}
+function saveRec(){S.recurring.push({id:uid(),type:recType,category:$("rcCat").value,amount:parseFloat($("rcAmt").value)||0,
+ currency:$("rcCur").value,day:+$("rcDay").value||1,accountId:$("rcAcc").value,note:$("rcNote").value.trim(),lastRun:""});
+ save();closeDlg();render()}
+function delRec(id){S.recurring=S.recurring.filter(r=>r.id!==id);save();render()}
+function runRecurring(){
+ const now=new Date(),m=thisMonth();let changed=false;
+ S.recurring.forEach(r=>{if(now.getDate()>=r.day&&r.lastRun!==m){
+  const t={id:uid(),type:r.type,amount:r.amount,currency:r.currency,
+   date:m+"-"+String(r.day).padStart(2,"0"),accountId:r.accountId,toAccountId:null,
+   category:r.category,note:(r.note||"")+"（周期自动）",tags:"#周期"};
+  applyTx(t,1);S.txs.push(t);r.lastRun=m;changed=true}});
+ if(changed)save();
+}
+function checkDcaDue(){
+ const wd=new Date().getDay();
+ const due=S.dcaPlans.filter(p=>p.active&&p.weekday===wd&&p.lastRun!==today());
+ if(due.length)setTimeout(()=>alert("今天有 "+due.length+" 笔定投计划到期，去「基金」页点执行吧。"),600);
+}
+// ---- settings / data ----
+function setBase(v){S.settings.base=v;save();render()}
+function setTheme(v){S.settings.theme=v;save();render()}
+function saveBudget(){S.budget={amount:parseFloat($("budgetAmt").value)||0,currency:$("budgetCur").value};save();render();alert("预算已保存")}
+function addCat(){const v=$("newCat").value.trim();if(v&&!S.categories.includes(v)){S.categories.push(v);save();render()}}
+function delCat(c){S.categories=S.categories.filter(x=>x!==c);save();render()}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportCsv(){
+ const rows=[["date","type","category","amount","currency","account","toAccount","note","tags"]];
+ S.txs.forEach(t=>rows.push([t.date,t.type,t.category,t.amount,t.currency,
+  acc(t.accountId)?acc(t.accountId).name:"",acc(t.toAccountId)?acc(t.toAccountId).name:"",t.note||"",t.tags||""]));
+ download("jizhang.csv","\ufeff"+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");
+}
+function exportJson(){download("jizhang-backup.json",JSON.stringify(S,null,2),"application/json")}
+function importData(input){
+ const file=input.files[0];if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{
+  if(file.name.endsWith(".json")){const j=JSON.parse(reader.result);
+   if(!j.accounts)throw new Error("格式不对");S=j;save();render();alert("备份导入成功")}
+  else{const lines=reader.result.trim().split(/\r?\n/).slice(1);let n=0;
+   lines.forEach(line=>{const p=line.split(",").map(x=>x.replace(/^"|"$/g,"").replace(/""/g,'"'));
+    if(p.length<5)return;let a=S.accounts.find(x=>x.name===p[5]);
+    if(!a){a={id:uid(),name:p[5]||"导入账户",type:"其他",currency:p[4]||"CNY",balance:0};S.accounts.push(a)}
+    const t={id:uid(),date:p[0],type:p[1],category:p[2],amount:parseFloat(p[3])||0,currency:p[4]||"CNY",
+     accountId:a.id,toAccountId:null,note:p[7]||"",tags:p[8]||""};
+    applyTx(t,1);S.txs.push(t);n++});
+   save();render();alert("CSV 导入 "+n+" 笔")}
+ }catch(e){alert("导入失败："+e.message)}};
+ reader.readAsText(file);
+}
+// ---- init ----
+$("qMonth").value=thisMonth();
+runRecurring();render();fetchFx(false);checkDcaDue();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
