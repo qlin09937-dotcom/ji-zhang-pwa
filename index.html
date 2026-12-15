@@ -219,12 +219,14 @@ dialog{overflow-x:hidden}
 
 .filterGrid{grid-template-columns:1fr!important;gap:12px}
 .filterGrid input,.filterGrid select{width:100%;min-width:0}
+
+.fxRow{display:flex;align-items:center;gap:10px;margin-top:10px}.fxRow .sub{flex:1;min-width:0;margin-top:0!important}.fxBtn{flex:none;min-height:38px;padding:8px 14px;border-radius:999px;font-size:13px}
 </style>
 </head>
 <body>
 <header>
 <h1><svg class="heart" width="26" height="24" viewBox="0 0 13 12" aria-hidden="true"><path fill="#ff5da2" d="M2 1h3v1H2zM8 1h3v1H8zM1 2h5v1H1zM7 2h5v1H7zM1 3h11v3H1zM2 6h9v1H2zM3 7h7v1H3zM4 8h5v1H4zM5 9h3v1H5zM6 10h1v1H6z"/><path fill="#ffd3e8" d="M2 2h2v1H2zM2 3h1v2H2z"/></svg> Pixie <span class="px">Ledger</span> ✦</h1>
-<div class="sub" id="fxInfo">汇率加载中…</div>
+<div class="fxRow"><div class="sub" id="fxInfo">汇率加载中…</div><button class="fxBtn" onclick="fetchFx(true)" aria-label="刷新实时汇率">↻ 刷新</button></div>
 </header>
 <main>
 <section class="view on" id="v-home">
