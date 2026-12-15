@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Pixie Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#20073f;--bg2:#3b0f63;--card:rgba(255,255,255,.09);--card2:rgba(255,255,255,.13);
 --text:#fff7fc;--muted:#e3c3f2;--pink:#ff5da2;--pink2:#ff8ac2;--purple:#a855f7;--violet:#7b2ff7;
@@ -141,6 +142,15 @@ border-radius:99px;padding:5px}
 .seg button.on{background:linear-gradient(92deg,var(--pink),var(--purple));color:#fff;
 box-shadow:0 6px 14px rgba(255,93,162,.4)}
 @media (min-width:560px){.big{font-size:42px}h1{font-size:33px}}
+
+/* pixel type + blend with bg */
+h1,h2,h3,.heroNum,.stat b,nav button,.fab,button{font-family:"DotGothic16","PingFang SC",sans-serif;letter-spacing:.04em}
+h1{text-shadow:2px 2px 0 rgba(123,47,247,.85),4px 4px 0 rgba(255,93,162,.45),0 0 18px rgba(255,138,194,.55)}
+h2,h3{text-shadow:1.5px 1.5px 0 rgba(123,47,247,.55),0 0 10px rgba(255,138,194,.35)}
+.heroNum,.stat b{font-family:"VT323","DotGothic16",monospace;text-shadow:2px 2px 0 rgba(74,10,110,.65),0 0 14px rgba(255,182,222,.6)}
+body{letter-spacing:.02em;text-shadow:0 1px 8px rgba(40,0,80,.35)}
+body.light{text-shadow:0 1px 6px rgba(255,255,255,.7)}
+.muted{opacity:.92}
 </style>
 </head>
 <body>
